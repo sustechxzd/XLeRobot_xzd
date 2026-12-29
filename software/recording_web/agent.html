@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>寻找葡萄 · XLeRobot</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172338;--line:#dfe5ee;--blue:#275fe8;--muted:#66758c;--ok:#087d60}
+body{margin:0;background:#f4f6fb;color:var(--ink);font:14px/1.55 Inter,"Noto Sans CJK SC",sans-serif}
+header{background:white;border-bottom:1px solid var(--line)}
+main,nav{width:min(1190px,94%);margin:auto}
+nav,.between,.row,.controls,.status{display:flex;align-items:center;gap:10px}
+nav,.between{justify-content:space-between}
+nav{height:66px}
+b,h1,h2,p{margin:0}
+h1{font-size:26px}h2{font-size:16px}
+.logo{font:750 22px Arial;letter-spacing:-.9px}
+svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;flex:none}
+.logo svg{width:35px;height:35px;padding:5px;background:var(--blue);color:white;border-radius:10px}
+a,button{font:inherit;color:inherit;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);border-radius:9px;background:#fff;padding:8px 13px;font-weight:550}
+a:hover,button:hover{border-color:#7c9bfc;color:#1846ad}
+button:disabled{opacity:.48;cursor:default}
+[hidden]{display:none!important}
+.primary,.primary:hover{background:var(--blue);color:white;border-color:var(--blue)}
+.red,.red:hover{background:#c4233a;color:white;border-color:#c4233a}
+.warning,.warning:hover{background:#aa410e;color:white;border-color:#aa410e}
+.small,small{color:var(--muted);font-size:13px}
+.title{margin:24px 0 18px}
+.dot{width:8px;height:8px;display:inline-block;border-radius:50%;background:currentColor}
+.status{color:var(--blue);background:#e7efff;padding:6px 12px;border-radius:30px;font-size:13px}
+.success{color:var(--ok);background:#dcf6eb}
+.handover,.approval{background:#fff0db;color:#a04612}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 385px;gap:20px;align-items:start}
+section,aside,details{background:white;border:1px solid var(--line);padding:18px;border-radius:16px;min-width:0}
+#camera{aspect-ratio:4/3;background:radial-gradient(#253956,#101a2b);border-radius:11px;position:relative;display:grid;place-items:center;margin:14px 0;overflow:hidden}
+#camera img,#camera canvas{width:100%;height:100%;position:absolute;inset:0;object-fit:contain}
+#camera img:not([src]){display:none}
+#camera small{position:absolute;background:#0d1528c9;color:white;top:12px;left:12px;padding:5px 9px;border-radius:6px;font-variant-numeric:tabular-nums}
+#empty{text-align:center;color:#b3c6e4}
+#empty svg{display:block;width:90px;height:90px;margin:0 auto 18px;stroke-width:1.1}
+.switch{display:flex;gap:3px;padding:3px;border-radius:9px;background:#eff3fa}
+.switch button{border:0;font-size:13px;padding:4px 10px;color:var(--muted);background:transparent}
+.switch button.selected{background:white;color:var(--blue);box-shadow:0 1px 4px #18305f20}
+#verdict{font-weight:600}
+#verdict.good{color:var(--ok)}
+#stats{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+aside{padding:21px}
+#message{margin-top:12px;padding:12px 14px;border-radius:9px;background:#edf3ff;color:#234da5;overflow-wrap:anywhere}
+#message.success{color:var(--ok);background:#e5f8f1}
+#message.approval,#message.handover{color:#9b4909;background:#fff3e1}
+ol{margin:18px 0;padding:0;list-style:none}
+li{display:flex;gap:12px;align-items:flex-start;position:relative;padding-bottom:19px}
+li:last-child{padding-bottom:0}
+li:not(:last-child):before{content:"";position:absolute;left:14px;top:30px;bottom:0;border-left:1px dashed #c6d2e4}
+li span{width:29px;height:29px;display:grid;place-items:center;border-radius:50%;background:#eef2f8;font:600 13px monospace;color:#71809a;flex:none}
+li.done span{background:#dbf6eb;color:var(--ok)}
+li.current span{background:var(--blue);color:white;box-shadow:0 0 0 4px #e6edff}
+li.current b{color:var(--blue)}
+li small{display:block;margin-top:2px}
+li.skip{opacity:.54}
+li.fault b,li.fault small{color:#b42124}
+li.fault span,#message.fault,.status.fault{color:#a5181d;background:#ffebea}
+em{font:500 11px monospace;font-style:normal;color:var(--muted);margin-left:auto;white-space:nowrap;padding-top:4px}
+hr{border:none;border-top:1px solid var(--line);margin:16px 0}
+.controls{margin-top:14px;flex-wrap:wrap}
+.controls>*{flex:1;white-space:nowrap;min-height:43px}
+label{display:flex;align-items:center;gap:7px;cursor:pointer}
+input{width:16px;height:16px;accent-color:var(--blue);margin:0}
+#foot{margin-top:10px;line-height:1.65}
+details{margin:18px 0 30px}
+summary{cursor:pointer;font-weight:600}
+#events{margin-top:10px;max-height:260px;overflow:auto}
+.event{display:flex;gap:15px;border-top:1px solid #eff2f6;padding:8px 0;overflow-wrap:anywhere}
+time{color:var(--muted);font:13px/1.65 monospace}
+dialog{border:none;border-radius:15px;padding:22px;width:min(94vw,480px);color:var(--ink)}
+dialog::backdrop{background:#101b3266}
+dialog p{margin:18px 0;line-height:1.8}
+@media(max-width:940px){.layout{grid-template-columns:1fr 335px;gap:12px}section,aside{padding:13px}.between{flex-wrap:wrap}}
+@media(max-width:760px){.layout{display:block}aside{margin-top:12px}.title{margin:14px 0}.logo{font-size:18px}h1{font-size:22px}nav{height:58px}.wide{display:none}.controls{position:sticky;bottom:6px;background:white;padding:6px 0}.small,small{font-size:12px}.running .controls{position:fixed;bottom:0;left:0;right:0;padding:10px 4%;z-index:3;border-top:1px solid var(--line)}.running{padding-bottom:68px}}
+</style>
+<header><nav>
+<div class="row logo"><svg viewBox="0 0 24 24"><path d="M12 3v4M10 3h4M2 12v4m20-4v4M9 13v2m6-2v2"/><rect x="5" y="7" width="14" height="13" rx="4"/></svg>XLeRobot</div>
+<div class="row"><span class="small wide">System 2 · DeepSeek　/　System 0 · 本地技能</span><a href="/" id="home">录制工作台 ↗</a></div>
+</nav></header>
+<main>
+<div class="title between">
+<div class="row"><svg viewBox="0 0 32 32" style="width:34px;height:34px;stroke:white;stroke-width:1.3;fill:#7055ce"><path d="M15 10Q13 4 20 2M18 7Q23 1 29 6Q23 12 18 7" style="stroke:#14906d;fill:#31bf8d"/><circle cx="9" cy="12" r="5"/><circle cx="17" cy="12" r="5"/><circle cx="25" cy="12" r="5"/><circle cx="13" cy="19" r="5"/><circle cx="21" cy="19" r="5"/><circle cx="17" cy="26" r="5"/></svg><h1>寻找葡萄</h1></div>
+<div id="badge" class="status"><i class="dot"></i><span id="phase">连接中</span></div></div>
+<div class="layout">
+<section>
+<div class="between"><div class="row"><h2>头部相机</h2><small>SAM 3</small></div><div class="switch"><button id="live" class="selected">实时预览</button><button id="raw">检测原图</button><button id="overlay">分割结果</button></div></div>
+<div id="camera">
+<div id="empty"><svg viewBox="0 0 64 64"><path d="M4 19V6h13m30 0h13v13M4 45v13h13m30 0h13V45"/><rect x="10" y="20" width="44" height="25" rx="6"/><circle cx="32" cy="32" r="9"/><circle cx="32" cy="32" r="4"/><path d="M44 25h4M15 25h3"/></svg><span id="placeholder">正在连接头部相机…</span></div>
+<canvas id="stream" width="640" height="480" hidden></canvas><img id="image" alt="头部相机采样"><canvas id="mask" width="640" height="480"></canvas><small id="stamp" hidden></small>
+</div>
+<div class="between"><div id="views" class="switch" hidden><button id="first">初始视角</button><button id="second">新视角</button></div><span id="verdict">等待检测</span><small id="stats">判定阈值 0.50</small></div>
+</section>
+<aside>
+<div class="between"><h2>任务进度</h2><small>DeepSeek · System 2</small></div>
+<div id="message" role="status">准备就绪</div>
+<ol>
+<li><span>1</span><div><b>检查当前画面</b><small>头部相机采集，SAM 3 分割</small></div><em>技能 2</em></li>
+<li><span>2</span><div><b>移动到新视角</b><small>仅首次未发现时，回放一次</small></div><em>技能 1</em></li>
+<li><span>3</span><div><b>再次检测葡萄</b><small>移动结束后重新拍摄</small></div><em>技能 2</em></li>
+<li><span>4</span><div><b>请求人工接管</b><small>两次均未发现时交给操作员</small></div><em>技能 3</em></li>
+</ol>
+<hr>
+<div class="between"><b>换视角动作</b><button id="testSound" class="small" type="button">试听接管提示音</button></div>
+<small id="soundError" role="status" hidden>提示音不可用，请检查浏览器声音权限。</small>
+<p class="small">12 月 29 日 20:05:05 · 第 1 回合 · 33.43 秒</p>
+<p class="small">仅底盘 · 约 1 米 / 523° · 不控制双臂</p>
+<hr>
+<label><input id="auto" type="checkbox" checked autocomplete="off">允许 DeepSeek 自动移动底盘一次</label>
+<div class="controls">
+<button id="start" class="primary" disabled>启动任务</button>
+<button id="approve" class="warning" hidden>确认移动</button>
+<button id="stop" class="red" hidden>停止任务</button>
+<a id="handover" href="/takeover">人工接管 ↗</a>
+</div>
+<p id="foot" class="small">首次未发现葡萄时自动执行一次实机回放。</p>
+</aside>
+</div>
+<details open><summary>执行记录</summary><div id="events" class="small">暂无记录</div></details>
+</main>
+<dialog id="confirm"><h2>确认允许实机移动？</h2><p>仅向轮电机 ID 9、10 发送第 1 回合的底盘指令。不会调整双臂或改变它们的扭矩。累计约 1 米、转向 523°。没有定位纠偏或自动避障，结束或停止后尝试解除两轮扭矩。请确认双臂稳固、起点和朝向正确，清空运动范围并确保硬件急停可用。保持当前页面在前台。</p><form method="dialog" class="between"><button autofocus value="cancel">取消</button><button class="warning" value="yes">确认允许一次移动</button></form></dialog>
+<script>
+const $=id=>document.getElementById(id);
+let state={},socket=null,pulse=null,view=0,pictureKey='',eventsKey='',overlay=true,connected=false,stopped=false;
+const ctx=$('mask').getContext('2d');
+let audioContext;
+async function prepareSound(){
+ try{
+  audioContext ??= new AudioContext();
+  if(audioContext.state!=='running')await audioContext.resume();
+  $('soundError').hidden=true;
+  return audioContext;
+ }catch{
+  $('soundError').hidden=false;
+ }
+}
+async function takeoverAlert(){
+ const audio=await prepareSound();
+ if(!audio)return;
+ try{
+  const start=audio.currentTime+.02;
+  for(const offset of [0,.32]){
+   const tone=audio.createOscillator(),gain=audio.createGain(),t=start+offset;
+   tone.frequency.value=880;
+   gain.gain.setValueAtTime(0,t);
+   gain.gain.linearRampToValueAtTime(.16,t+.015);
+   gain.gain.linearRampToValueAtTime(0,t+.22);
+   tone.connect(gain).connect(audio.destination);
+   tone.start(t);
+   tone.stop(t+.23);
+  }
+ }catch{
+  $('soundError').hidden=false;
+ }
+}
+$('testSound').onclick=takeoverAlert;
+function permission(){
+ const d=$('confirm');d.returnValue='';d.showModal();
+ return new Promise(resolve=>d.onclose=()=>resolve(d.returnValue==='yes'));
+}
+let live=true, revision=0, previousStatus='', frameTime=0;
+function driving(){
+ return state.active&&['countdown','moving'].includes(state.stage);
+}
+function displayLive(){
+ return connected&&(driving()||(live&&!state.busy&&!socket));
+}
+async function preview(){
+ let delay=100;
+ const epoch=revision;
+ if(displayLive()&&!document.hidden){
+  try{
+   const r=await fetch(driving()?'/camera/head':'/agent/live.jpg',{signal:AbortSignal.timeout(1600)});
+   if(epoch!==revision||!displayLive())return;
+   if(r.status===202||r.status===409){delay=240;return}
+   if(r.status!==200)throw Error();
+   const stamp=Number(r.headers.get('X-Captured'))||Date.now();
+   if(stamp===frameTime)return;
+   const frame=await createImageBitmap(await r.blob());
+   try{
+    if(epoch!==revision||!displayLive())return;
+    $('stream').getContext('2d').drawImage(frame,0,0,640,480);
+   }finally{frame.close()}
+   frameTime=stamp;
+   $('empty').hidden=true;$('stream').hidden=false;$('stamp').hidden=false;
+   $('stamp').textContent='● 实时 · '+new Date(stamp).toTimeString().slice(0,8);
+  }catch{
+   if(epoch===revision&&displayLive()){
+    $('stream').hidden=$('stamp').hidden=true;$('empty').hidden=false;
+    $('placeholder').textContent='头部相机不可用，正在重连…';frameTime=0;
+   }
+   delay=1500;
+  }finally{setTimeout(preview,delay)}
+ }else setTimeout(preview,350);
+}
+function picture(){
+ const on=displayLive();
+ $('live').disabled=!!state.busy||!!socket||!connected;
+ $('live').classList.toggle('selected',on);
+ $('raw').disabled=$('overlay').disabled=driving()||!state.views?.length;
+ if(on){
+  $('raw').classList.remove('selected');$('overlay').classList.remove('selected');
+  $('verdict').textContent=driving()?'实时预览 · 停稳后再次检测':'实时预览 · 未运行检测';
+  if(pictureKey==='live')return;
+  revision++;pictureKey='live';frameTime=0;
+  $('image').removeAttribute('src');
+  $('mask').hidden=$('views').hidden=$('stamp').hidden=true;
+  $('empty').hidden=false;$('placeholder').textContent='正在连接头部相机…';
+  $('verdict').className='';
+  $('stats').textContent=state.views?.length?'上次检测 '+state.views.at(-1).captured:'启动任务后进行分割';
+  return;
+ }
+ if(pictureKey==='live')revision++;
+ $('stream').hidden=true;
+ const item=state.views?.[view];
+ const key=[state.session,view,item?.captured,item?.found].join('/');
+ $('mask').hidden=!overlay;
+ $('raw').classList.toggle('selected',!overlay);
+ $('overlay').classList.toggle('selected',overlay);
+ if(key===pictureKey)return;
+ pictureKey=key;
+ ctx.clearRect(0,0,640,480);
+ $('stamp').hidden=!item;
+ $('empty').hidden=!!item;
+ $('views').hidden=state.views?.length!==2;
+ $('first').classList.toggle('selected',!view);
+ $('second').classList.toggle('selected',!!view);
+ $('verdict').className=item?.found?'good':'';
+ $('verdict').textContent=!item?'等待检测':item.found===undefined?'正在分割':item.found?'已发现葡萄':'未检测到葡萄';
+ $('stats').textContent=item?.found?'最高分 '+(item.score*100).toFixed(2)+'% · '+item.pixels+' 像素':'判定阈值 0.50';
+ if(!item){$('image').removeAttribute('src');return}
+ const url=name=>'/agent/image/'+name+'?run='+state.session;
+ $('stamp').textContent=(view?'新视角':'初始视角')+' · '+item.captured;
+ $('image').src=url('view'+view+'.jpg');
+ if(!item.found)return;
+ const mask=new Image();
+ mask.onload=()=>{
+  if(pictureKey!==key)return;
+  ctx.drawImage(mask,0,0,640,480);
+  const data=ctx.getImageData(0,0,640,480),a=data.data;
+  for(let i=0;i<a.length;i+=4){a[i+3]=a[i]?142:0;a[i]=17;a[i+1]=245;a[i+2]=175}
+  ctx.putImageData(data,0,0);
+  const [x,y,r,b]=item.box;
+  ctx.lineWidth=2;ctx.strokeStyle='#17edb5';ctx.strokeRect(x-3,y-3,r-x+7,b-y+7);
+  const top=Math.max(0,y-29);
+  ctx.fillStyle='#0d624d';ctx.fillRect(x-4,top,106,24);
+  ctx.fillStyle='#fff';ctx.font='bold 13px sans-serif';
+  ctx.fillText('葡萄  '+(item.score*100).toFixed(2)+'%',x+4,top+17);
+ };
+ mask.src=url('mask'+view+'.png');
+}
+function draw(){
+ const s=state,active=s.active,vs=s.views||[],stage=s.stage,needs=stage==='handover';
+ const fault=!!(s.fault||s.motion_error||needs&&vs.length<2||needs&&vs[1]?.found!==false);
+ const interrupted=!s.moved&&(fault||stage==='cancelled')&&!!(s.frames||s.total);
+ const labels={success:'任务完成',approval:'待确认移动',handover:'请求接管',cancelled:'已取消',moving:'底盘移动中'};
+ $('phase').textContent=!connected?'服务离线':s.stopping?'停止中':fault?'任务异常':labels[stage]||(active?'执行中':'待机');
+ $('badge').className='status '+stage;
+ $('message').className=stage||'';
+ $('message').textContent=!connected?'无法连接服务，请确认机器人已停稳。':s.stopping?'停止请求已发送，等待释放设备…':!active&&s.busy?'工作台已占用设备，请先结束当前会话。':(!active&&s.message?'上次任务 · ':'')+(s.message||'先检测当前视角，发现葡萄就结束。');
+ if(fault&&connected&&!s.busy){
+  $('message').className=$('badge').className='fault';
+  $('badge').classList.add('status');
+  const reason=s.message?.includes('Input/output error')?'通信 I/O 错误，请检查 USB 集线器、连接线和供电。':s.message;
+  const detail=reason?.includes('left_arm_shoulder_pan 已使能')?'左肩电机仍处于使能状态。请检查是否有其他控制会话或断线后未解除的扭矩。':reason;
+  const summary=interrupted?(s.frames?'回放中断，未完成换视角。':'启动检查未通过，底盘未移动。'):'';
+  $('message').textContent=[summary,detail,s.motion_error].filter(Boolean).join(' ');
+ }
+ $('placeholder').textContent=active?'正在准备头部相机…':s.busy?'相机由其他任务使用中':'正在连接头部相机…';
+ if(active)$('auto').checked=s.automatic;
+ $('auto').disabled=s.busy||!!socket;
+ $('start').hidden=!!active||!!socket;
+ $('start').disabled=!connected||s.busy;
+ $('start').textContent=$('auto').checked?'启动真机任务':'启动任务（移动前确认）';
+ $('stop').hidden=!active&&!socket;
+ $('approve').hidden=!(active&&stage==='approval'&&socket&&!stopped);
+ $('handover').hidden=!!active||!!socket;
+ $('handover').className=needs?'warning':'';
+ document.body.classList.toggle('running',!!active||!!socket);
+ $('foot').textContent=active?'保持本页在前台。关闭或隐藏控制页会请求停止，网页不能替代硬件急停。':$('auto').checked?'启动时授权。首次未发现葡萄时自动回放一次，无需再次确认。':'检测后需单独确认才会移动。';
+ const step=needs?3:s.moved?2:vs[0]?.found===false?1:0;
+ const done=[vs[0]?.found!==undefined,s.moved,vs[1]?.found!==undefined,needs&&!fault];
+ document.querySelectorAll('li').forEach((li,i)=>{
+  if(i===1&&interrupted){
+   li.className='fault';li.querySelector('span').textContent='!';
+   li.querySelector('small').textContent=s.frames?'移动已中断':'未开始移动';
+   return;
+  }
+  if(i===3&&fault){
+   li.className='fault';li.querySelector('span').textContent='!';
+   li.querySelector('small').textContent='请先检查硬件和机器人位置，未自动续播';
+   return;
+  }
+  li.className=done[i]?'done':active&&i===step?'current':stage==='success'||needs?'skip':'';
+  li.querySelector('span').textContent=done[i]?'✓':i+1;
+  const item=i===0?vs[0]:i===2?vs[1]:null;
+  li.querySelector('small').textContent=item?.found!==undefined?(item.found?'已发现 · '+(item.score*100).toFixed(2)+'%':'未发现葡萄'):
+    i===1&&s.moved?'已到达新视角':i===1&&stage==='moving'?'底盘移动中':li.className==='skip'?'已跳过':
+    ['头部相机采集，SAM 3 分割','仅首次未发现时，回放一次','移动结束后重新拍摄','两次均未发现时交给操作员'][i];
+ });
+ const events=s.events||[],key=s.session+'-'+events.length;
+ if(key!==eventsKey){
+  eventsKey=key;$('events').replaceChildren();
+  if(!events.length)$('events').textContent='暂无记录';
+  for(const e of events.slice().reverse()){
+   const row=document.createElement('div'),t=document.createElement('time');
+   row.className='event';t.textContent=e.time;row.append(t,e.text);$('events').append(row);
+  }
+ }
+ picture();
+}
+async function poll(){
+ try{
+  const r=await fetch('/agent/status',{signal:AbortSignal.timeout(1800)});
+  if(!r.ok)throw Error();
+  const body=await r.text();
+  if(connected&&body===previousStatus)return;
+  const s=JSON.parse(body);
+  // Ignore historical handovers on page load and subsequent polls of the same request.
+  if(previousStatus && s.stage==='handover' &&
+     (state.session!==s.session || state.stage!=='handover'))void takeoverAlert();
+  previousStatus=body;
+  if(s.active||s.busy)live=false;
+  else if(state.busy)live=true;
+  if(s.session!==state.session||s.views?.length!==state.views?.length)view=Math.max(0,(s.views?.length||1)-1);
+  state=s;connected=true;draw();
+ }catch{connected=false;if(socket)stop();draw()}
+ finally{setTimeout(poll,state.busy||socket?300:1000)}
+
+}
+function stop(){
+ stopped=true;
+ clearInterval(pulse);
+ if(socket)socket.close();
+ else if(state.active)fetch('/command',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'stop',session:state.studioSession})}).catch(()=>{});
+}
+$('start').onclick=async()=>{
+ void prepareSound();
+ const automatic=$('auto').checked,session=state.studioSession;
+ if(automatic&&!await permission())return;
+ if(!connected||socket||state.busy||document.hidden||session!==state.studioSession)return;
+ const ws=new WebSocket('ws://'+location.host+'/agent/run');
+ stopped=false;socket=ws;draw();
+ ws.onopen=()=>{if(!stopped)ws.send(JSON.stringify({session,confirmed:true,automatic}))};
+ ws.onmessage=e=>{
+  if(e.data!=='ready'){alert(JSON.parse(e.data).error);return}
+  const send=()=>{if(document.hidden||stopped){stop();return}if(ws.readyState===1)ws.send('pulse')};
+  pulse=setInterval(send,120);send();
+ };
+ ws.onclose=()=>{clearInterval(pulse);socket=null;draw()};
+};
+$('approve').onclick=async()=>{
+ const ws=socket;
+ if(await permission()&&ws&&socket===ws&&ws.readyState===1&&!document.hidden&&state.stage==='approval')ws.send('approve');
+};
+$('stop').onclick=stop;
+$('auto').onchange=draw;
+$('live').onclick=()=>{live=true;picture()};
+$('raw').onclick=()=>{live=false;overlay=false;picture()};
+$('overlay').onclick=()=>{live=false;overlay=true;picture()};
+$('first').onclick=()=>{view=0;picture()};
+$('second').onclick=()=>{view=1;picture()};
+window.addEventListener('pagehide',()=>{if(socket)stop()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&socket)stop()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&state.active&&!$('confirm').open)stop()});
+poll();preview();
+</script>
+</html>

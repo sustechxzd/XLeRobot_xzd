@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>XLeRobot · 录制工作台</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172137;--muted:#65728a;--line:#dee4ed;--blue:#265cec;--green:#10a576}
+body{margin:0;background:#f4f6fa;color:var(--ink);font:14px/1.55 Inter,"Noto Sans CJK SC","Microsoft Yahei",sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 14px;font-weight:500;transition:.15s}
+button:hover:not(:disabled){color:var(--blue);border-color:#9db6ff;background:#f2f6ff}
+button:disabled{cursor:default;opacity:.52}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #83acff}
+[hidden]{display:none!important}
+svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header{background:white;border-bottom:1px solid var(--line)}
+.wrap{width:min(1450px,94%);margin:auto}
+.row,header .wrap,.between,.badge{display:flex;align-items:center;gap:10px}
+header .wrap,.between{justify-content:space-between}
+header .wrap{height:70px}
+.logo{width:36px;height:36px;background:var(--blue);color:white;border-radius:11px;display:grid;place-items:center}
+.logo svg{width:26px;height:26px}
+.brand{font:750 22px Arial;letter-spacing:-.9px}
+.divider{width:1px;height:20px;background:var(--line);margin:0 9px}
+header button,.plain{border:0;padding:6px 8px;background:transparent}
+.muted,small{color:var(--muted);font-size:13px}
+.dot{display:inline-block;width:8px;height:8px;background:#95a2b6;border-radius:50%;flex:none}
+.online .dot,.live .dot{background:#22c792;box-shadow:0 0 0 3px #1ac59120}
+main{padding:30px 0}
+h1,h2,p{margin:0}
+h1{font-size:25px;letter-spacing:-.5px}
+h2{font-size:16px;font-weight:650}
+.title{margin-bottom:20px}
+.title small{font-size:12px;font-weight:500;border:1px solid #dce3ef;border-radius:6px;padding:3px 9px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 336px;gap:20px;align-items:start}
+.card{background:white;border-radius:16px;border:1px solid var(--line);box-shadow:0 3px 8px #17213704}
+.viewer{padding:18px}
+.grid{display:grid;grid-template-columns:2.04fr 1fr;gap:10px;margin:16px 0}
+.camera{position:relative;background:#131e30;overflow:hidden;border-radius:10px;aspect-ratio:4/3;display:grid;place-items:center;isolation:isolate;color:#dbe5f6}
+.camera:first-child{grid-row:span 2;aspect-ratio:auto;height:100%}
+.camera:fullscreen{width:100vw;height:100vh;border-radius:0}
+.camera:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse,#34547d4d,transparent 78%),radial-gradient(#99b4d422 1px,transparent 1.4px) center/16px 16px;z-index:-1}
+.camera img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#080e19;display:none}
+.live img{display:block}
+.camlabel,.expand{position:absolute;background:#0b1323bd;color:white;font-size:12px;border-radius:6px}
+.camlabel{top:12px;left:12px;padding:5px 10px;gap:8px}
+.expand{right:12px;bottom:12px;border:1px solid #ffffff29;padding:7px}
+.art{display:flex;align-items:center;flex-direction:column;color:#9bb0cf;font-size:12px;gap:10px}
+.art svg{width:78px;height:68px;stroke-width:1.6}
+.camera:first-child .art svg{width:145px;height:106px}
+.camera:first-child .art{font-size:14px;gap:20px}
+.info{padding:2px 3px;gap:16px;flex-wrap:wrap}
+.info .row,.badge{gap:7px}
+.badge{font-size:12px;background:#f0f3f7;color:#566480;padding:4px 10px;border-radius:30px}
+.recording .badge{background:#fff0f1;color:#d22c48}
+.recording .badge .dot{background:#e33951}
+.side{padding:22px}
+.timer{font:600 50px/1.15 "DejaVu Sans Mono",monospace;letter-spacing:-3px;margin:23px 0 9px}
+.timer span{color:#919db2;font-size:19px;letter-spacing:-1px;font-weight:400}
+progress{width:100%;height:7px;appearance:none;border:none;border-radius:8px;overflow:hidden;background:#e9edf5}
+progress::-webkit-progress-bar{background:#e9edf5}
+progress::-webkit-progress-value{background:var(--blue)}
+.metrics{margin:10px 0 22px;font-variant-numeric:tabular-nums}
+#actions{display:flex;gap:9px;flex-wrap:wrap}
+#actions button{flex:1;height:44px;white-space:nowrap}
+.primary{background:var(--blue);color:white;border-color:var(--blue);font-weight:600}
+.primary:hover:not(:disabled){background:#184dd6;color:white}
+.danger{color:#c53548}
+#hint{font-size:13px;margin:11px 0 0;color:var(--muted);overflow-wrap:anywhere}
+hr{border:0;border-top:1px solid #e7ebf1;margin:20px 0}
+fieldset{padding:0;margin:0;border:0;min-width:0}
+label{display:block;font-size:13px;color:#485672;flex:1;min-width:0;position:relative}
+input,textarea{background:#f9fafc;width:100%;border:1px solid var(--line);border-radius:8px;padding:9px 11px;color:var(--ink);display:block;margin-top:6px}
+input:disabled,textarea:disabled{opacity:.7}
+label span{position:absolute;bottom:10px;right:10px;color:var(--muted)}
+input{padding-right:30px;font-size:15px}
+textarea{resize:vertical;min-height:68px}
+fieldset .row{margin:15px 0}
+.bottom{margin-top:16px;padding:16px 20px}
+.path{min-width:0;flex:1}
+.path div{min-width:0}
+#path{overflow-wrap:anywhere;font:13px/1.6 monospace;color:var(--muted);margin-top:3px}
+.folder{padding:11px;background:#eef3ff;color:var(--blue);border-radius:10px;display:grid}
+.folder svg{width:22px;height:22px}
+#error{white-space:pre-wrap;overflow-wrap:anywhere;background:#ffedeb;border-radius:10px;color:#ae3040;padding:14px;margin-bottom:16px;max-height:165px;overflow:auto}
+dialog{width:min(490px,93%);border:none;box-shadow:0 20px 80px #131e3033;border-radius:16px;padding:25px;color:var(--ink)}
+dialog::backdrop{background:#14233f66}
+dialog p{margin:18px 0 24px;white-space:pre-line;line-height:1.85}
+#logs{width:min(820px,93%)}
+pre{background:#101b2e;color:#d2e6ff;min-height:160px;max-height:60vh;border-radius:10px;padding:16px;overflow:auto;font:13px/1.7 monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+kbd{padding:2px 7px;background:#f0f3fa;border-radius:5px}
+@media(max-width:1120px){.layout{grid-template-columns:minmax(0,1fr) 308px;gap:14px}.side,.viewer{padding:14px}.camera:not(:first-child) .art span{display:none}.expand{bottom:6px;right:6px}.camlabel{top:6px;left:6px}.camera:not(:first-child) .art svg{width:54px;height:45px}}
+@media(max-width:920px){.layout{display:flex;flex-direction:column}.layout>*,.viewer,.bottom{width:100%}.left{display:contents}.viewer{order:0}.side{order:1}.bottom{order:2;margin-top:0}.timer{margin-top:12px;font-size:40px}main{padding-top:18px}header .wrap{height:58px}.wide{display:none}}
+@media(max-width:610px){.grid{grid-template-columns:1fr 1fr;gap:7px;margin:10px 0}.camera:first-child{grid-column:1/-1;aspect-ratio:4/3}.camera:first-child .art svg{width:96px;height:72px}.title{margin-bottom:10px}h1{font-size:21px}.viewer{padding:10px}.viewer h2{font-size:14px}.viewer button{font-size:12px;padding:6px}.camlabel{font-size:11px;padding:3px 6px}.brand{font-size:18px}.info{gap:8px;font-size:11px}.bottom{padding:12px}.title small{display:none}#vr{font-size:11px;overflow-wrap:anywhere;max-width:56%}.row{gap:7px}.logo{width:30px;height:30px}header button{font-size:12px}.expand svg{width:13px;height:13px}.camera:not(:first-child) .art svg{width:44px;height:38px}}
+#openReplay{color:var(--blue);background:#eef3ff;border-color:#dce7ff}
+#replay{width:min(1110px,96vw);max-height:94vh;padding:21px;overflow:auto}
+#replay h2{font-size:20px}
+#replay select{font:inherit;min-width:0;color:var(--ink);background:#f8faff;border:1px solid var(--line);border-radius:8px;padding:8px}
+#replay .pick{margin:16px 0;display:grid;grid-template-columns:1.3fr 1fr;gap:12px}
+.pick select{display:block;width:100%;margin-top:4px}
+#replayBody{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:18px}
+#streams{display:grid;grid-template-columns:2.04fr 1fr;gap:8px}
+#streams.dual{grid-template-columns:1fr 1fr}
+#streams.single{grid-template-columns:1fr}
+#streams figure{margin:0;position:relative;background:#0b1323;overflow:hidden;border-radius:10px;cursor:pointer;aspect-ratio:4/3}
+#streams.triple figure:first-child{grid-row:span 2;aspect-ratio:auto}
+#streams video{position:absolute;width:100%;height:100%;object-fit:contain}
+#streams figcaption{position:absolute;left:9px;top:9px;padding:3px 9px;border-radius:6px;background:#0b1323bd;color:white;font-size:12px}
+#seek{padding:0;margin:15px 0 9px;accent-color:var(--blue);cursor:pointer}
+#transport{flex-wrap:wrap;gap:6px}
+#transport button{padding:7px 10px}
+#transport #play{min-width:85px}
+#transport select{margin-left:auto}
+#readout{border:1px solid var(--line);border-radius:10px;padding:14px;background:#fafbfd;font-size:13px}
+#readout table{width:100%;text-align:right;border-collapse:collapse;margin:12px 0;color:#41516a;font-variant-numeric:tabular-nums}
+#readout tr>*:first-child{text-align:left}
+#readout td,#readout th{padding:6px 0;border-bottom:1px solid #e7edf5}
+#readout td:not(:first-child),#linear,#turn{font:14px monospace;color:#173e96}
+#readout .between{margin-top:9px}
+#taskText{margin:11px 0 0;line-height:1.5;overflow-wrap:anywhere}
+#replayStatus{margin:8px 0;color:#845526}
+#elapsed,#frameNum{font-variant-numeric:tabular-nums}
+@media(max-width:850px){#replayBody{grid-template-columns:1fr}#replay{padding:13px}.title{flex-wrap:wrap}.title .row{flex-wrap:wrap}#vr{max-width:100%}}
+@media(max-width:580px){#replay .pick{grid-template-columns:1fr}#streams.triple{grid-template-columns:1fr 1fr}#streams.triple figure:first-child{grid-column:1/-1;aspect-ratio:4/3}#openReplay{padding:5px 8px}#transport #elapsed{order:5;width:100%}#replay h2{font-size:16px}#replay button{padding:6px 8px}}
+.drive{background:#fff6ea;border:1px solid #f5d8af;padding:12px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px;border-radius:10px}
+.drive div{flex:1;min-width:195px}
+.drive small{display:block;color:#80551d}
+#drive{background:#af4214;color:white;border:0}
+#halt{background:#c41d36;color:white;width:100%;border:0;font-size:18px;padding:14px}
+#motionPanel{width:min(510px,95vw)}
+#motionPanel p{margin:14px 0}
+#motionPanel progress{height:10px;margin:10px 0}
+#motionDetail{overflow-wrap:anywhere}
+#motionTitle{font-size:20px}
+#replay .drive select{background:white}
+</style>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="robot" viewBox="0 0 24 24"><path d="M12 3v4M10 3h4M2 12v4m20-4v4M9 13v2m6-2v2"/><rect x="5" y="7" width="14" height="13" rx="4"/></symbol>
+<symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.6 2.6 0 1 1 4 2.2Q12 12 12 14m0 3h.01"/></symbol>
+<symbol id="camera" viewBox="0 0 24 24"><rect x="2" y="6" width="13" height="12" rx="3"/><path d="m15 10 6-3v10l-6-3"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+<symbol id="vr" viewBox="0 0 24 24"><path d="M6 6h12q3 0 3 4l1 5q0 4-5 3l-4-3h-2l-4 3q-5 1-5-3l1-5q0-4 3-4Z"/><path d="M7 11h2m6 0h2"/></symbol>
+<symbol id="folder" viewBox="0 0 24 24"><path d="M3 18V6q0-2 2-2h5l3 3h6q2 0 2 2v2M3 19l2-8h17l-2 8q0 1-2 1H4Z"/></symbol>
+<symbol id="terminal" viewBox="0 0 24 24"><path d="m5 6 6 6-6 6m8 0h6"/></symbol>
+<symbol id="record" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4" fill="currentColor"/></symbol>
+<symbol id="config" viewBox="0 0 24 24"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></symbol>
+<symbol id="head-art" viewBox="0 0 156 112">
+<path stroke="#5483bd" d="M3 27V10h17m116 0h17v17m0 58v17h-17m-116 0H3V85"/>
+<g fill="#213450"><rect x="14" y="36" width="128" height="34" rx="8"/><path d="M55 80v10h46V80M65 90v8h26v-8M52 102l4-4h44l4 4Z"/><rect x="21" y="27" width="114" height="53" rx="13"/><rect x="28" y="34" width="100" height="39" rx="8" fill="#111d31"/></g>
+<g stroke="#91bef5"><circle cx="50" cy="53" r="13"/><circle cx="106" cy="53" r="13"/><circle cx="50" cy="53" r="7"/><circle cx="106" cy="53" r="7"/><path d="M73 53h10M78 48v10M46 50l2-2m54 2 2-2M71 22h14"/></g></symbol>
+<symbol id="arm-art" viewBox="0 0 100 90"><g fill="#203450"><path d="M17 80h38l-4-8H21ZM25 72l-5-24 15-6 9 30ZM26 38l30-23 11 13-29 27Z"/><circle cx="28" cy="46" r="12"/><circle cx="28" cy="46" r="5"/><path d="m59 31 12 10 11-12-12-13Z"/><circle cx="62" cy="22" r="10"/><circle cx="62" cy="22" r="4"/></g><path stroke="#8bbbf3" d="m69 44 16-17m-12 14 6 14 9 2m-6-25 12 4 2 9M7 80h58M40 36l10-8"/></symbol>
+</svg>
+<header><div class="wrap"><div class="row"><div class="logo"><svg><use href="#robot"/></svg></div><strong class="brand">XLeRobot</strong><span class="divider wide"></span><span class="muted wide">移动双臂 · VR 遥操作</span></div>
+<div class="row"><span id="health" class="row muted"><i class="dot"></i><span>连接中</span></span><a href="/agent" style="color:#265cec;text-decoration:none;font-weight:600">葡萄任务</a><span class="divider wide"></span><button onclick="helpDialog.showModal()"><svg><use href="#help"/></svg>操作指南</button></div></div></header>
+<main class="wrap">
+<div class="between title"><div class="row"><h1>录制工作台</h1><small>RGB</small></div><div class="row"><button id="openReplay"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4Z" fill="currentColor"/></svg>动作回放</button><div class="row muted" id="vr"><svg><use href="#vr"/></svg><span>Pico 未连接</span></div></div></div>
+<div id="error" role="alert" hidden></div>
+<div class="layout"><div class="left">
+<section class="card viewer">
+<div class="between"><div class="row"><h2>相机画面</h2><small id="count">0 / 3</small></div><button id="preview"><svg><use href="#camera"/></svg><span>预览相机</span></button></div>
+<div class="grid" id="grid"></div>
+<div class="row info muted"><span>640 × 480</span><span>·</span><span>目标 30 FPS</span><span class="wide">·</span><span class="wide">点击画面切换主视角</span></div>
+</section>
+<section class="card bottom between"><div class="row path"><span class="folder"><svg><use href="#folder"/></svg></span><div><b>本地数据集</b><p id="path">XLeVR / my_dataset_mobile_…</p></div></div>
+<button id="logButton" class="plain"><svg><use href="#terminal"/></svg>运行日志</button></section></div>
+<aside class="card side" id="side">
+<div class="between"><h2>回合录制</h2><span class="badge"><i class="dot"></i><span id="phase">待机</span></span></div>
+<div class="timer" id="timer">00:00<span> / 01:00</span></div>
+<progress id="progress" value="0" max="1800"></progress>
+<div class="between muted metrics"><span id="frames"></span><span id="saved"></span></div>
+<div id="actions"></div><p id="hint" aria-live="polite"></p>
+<hr>
+<fieldset id="settings"><h2 class="row"><svg><use href="#config"/></svg>录制设置</h2>
+<div class="row"><label>回合时长上限<input id="seconds" type="number" min="1" max="60" value="60" required><span>秒</span></label>
+<label>计划回合数<input id="episodes" type="number" min="1" max="110" value="110" required><span>回</span></label></div>
+<label>任务描述<textarea id="task" rows="3" maxlength="500" placeholder="留空使用默认任务（将红色饮料移到右侧桌面）"></textarea></label>
+</fieldset></aside></div>
+</main>
+<dialog id="replay" aria-labelledby="replayTitle">
+<div class="between"><div class="row"><h2 id="replayTitle">动作回放</h2><span class="badge">视频预览 / 实机执行</span></div><button id="closeReplay">关闭</button></div>
+<div class="pick">
+<label>本地数据集<select id="library"></select></label>
+<label>录制回合<select id="episode"></select></label>
+</div>
+<div id="driveBar" class="drive" hidden>
+<div><b>实机回放</b><small id="driveSummary"></small></div>
+<select id="motionSpeed" aria-label="实机速度"><option value="0.5">半速 0.5×</option><option value="1">原速 1×</option></select>
+<button id="drive">在机器人上执行</button></div>
+<div id="replayStatus" role="status"></div>
+<div id="replayBody" hidden>
+<div style="min-width:0">
+<div id="streams"></div>
+<input id="seek" type="range" min="0" value="0" aria-label="回放进度">
+<div class="row" id="transport">
+<button id="play" class="primary">▶ 视频预览</button>
+<button id="prev" title="上一帧" aria-label="上一帧">|◀</button>
+<button id="next" title="下一帧" aria-label="下一帧">▶|</button>
+<span id="elapsed" class="muted"></span>
+<select id="rate" aria-label="播放速度"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+</div>
+<p class="muted" id="taskText"></p>
+</div>
+<section id="readout"><div class="between"><b>动作指令</b><span class="muted" id="frameNum"></span></div>
+<table><thead><tr><th>关节</th><th>左臂</th><th>右臂</th></tr></thead><tbody id="joints"></tbody></table>
+<b>移动底盘</b><div class="between">前进速度 <span id="linear"></span></div><div class="between">转向速度 <span id="turn"></span></div>
+</section>
+</div>
+</dialog>
+<dialog id="motionPanel" aria-labelledby="motionTitle">
+<div class="between"><h2 id="motionTitle">准备实机回放</h2><span class="badge">实机控制</span></div>
+<p id="motionDetail"></p>
+<progress id="motionProgress" value="0" max="1"></progress>
+<p class="muted">请留在当前页面并观察机器人。按 Esc 或下方按钮停止。通信或硬件故障时请使用硬件急停。</p>
+<button id="halt">■　停止实机回放</button>
+</dialog>
+<dialog id="confirmDialog"><h2 id="confirmTitle"></h2><p id="confirmText"></p><form method="dialog" class="between"><button value="cancel" autofocus>取消</button><button class="primary" value="ok">确认</button></form></dialog>
+<dialog id="logs"><div class="between"><h2>运行日志</h2><button onclick="logs.close()">关闭</button></div><pre id="logText"></pre></dialog>
+<dialog id="helpDialog"><div class="between"><h2>操作指南</h2><button onclick="helpDialog.close()">关闭</button></div>
+<p>1　预览相机只打开三路 RGB 相机。检查画面后关闭预览，再启动录制。
+
+2　启动后恢复已有校准，双臂和头部回到初始姿态。请清空运动范围。在 Pico 浏览器打开工作台显示的 HTTPS 地址，点击 Start Controller Tracking。双手松开按键、摇杆回中后自动开始采帧。
+
+3　按住侧握键控制手臂，右摇杆控制底盘。追踪中断时底盘停止，采帧暂停。左手 X 提前结束，Y 直接丢弃重录。
+
+4　结束回合会复位。右手 A 或网页「保留」保存，右手 B 或「丢弃」重录。确认后自动继续，直到达到计划回合数。
+
+动作回放中，视频播放只用于查看。实机执行从首帧开始，关闭页面或切换到后台会请求停止。
+
+录制时关闭网页不会停止机器人。请使用「停止会话」退出，未确认的回合会丢弃。网页按钮不能替代硬件急停。</p></dialog>
+<script>
+const $=id=>document.getElementById(id);
+const names={head:'头部',left_wrist:'左腕',right_wrist:'右腕'};
+const phases={agent:'智能体运行中',manual:'人工遥操作',aligning:'对齐起姿',countdown:'倒计时',moving:'实机回放中',idle:'待机',preview:'仅预览',starting:'启动中',waiting:'等待追踪',recording:'录制中',paused:'追踪暂停',resetting:'复位中',review:'待确认',saving:'处理中',stopping:'退出中'};
+let state={}, online=false, busy=false, lastControls='';
+const clock=n=>[Math.floor(n/60),Math.floor(n%60)].map(v=>String(v).padStart(2,'0')).join(':');
+for(const [name,title] of Object.entries(names)){
+ const el=document.createElement('div');
+ el.className='camera';el.id=name;
+ el.innerHTML=`<div class="art"><svg style="transform:scaleX(${name==='right_wrist'?-1:1})"><use href="#${name==='head'?'head':'arm'}-art"/></svg><span>等待相机连接</span></div><img alt="${title}实时画面"><span class="camlabel row"><i class="dot"></i>${title}</span><button class="expand" aria-label="${title}全屏"><svg><use href="#expand"/></svg></button>`;
+ $('grid').append(el);
+ el.onclick=()=>{if(!document.fullscreenElement)$('grid').prepend(el)};
+ el.querySelector('button').onclick=e=>{e.stopPropagation();document.fullscreenElement?document.exitFullscreen():el.requestFullscreen()};
+ const img=el.querySelector('img');
+ img.onload=()=>el.classList.toggle('live',online && state.cameras.includes(name));
+ img.onerror=()=>el.classList.remove('live');
+}
+setInterval(()=>{
+ if(!online||document.hidden)return;
+ for(const name of state.cameras){
+  const img=$(name).querySelector('img');
+  if(img.complete)img.src='/camera/'+name+'?t='+Date.now();
+ }
+},150);
+const takeover=location.pathname==='/takeover';
+if(takeover){
+ document.title='XLeRobot · 人工接管';
+ document.querySelector('h1').textContent='人工接管';
+ $('openReplay').hidden=true;
+ $('settings').hidden=true;
+ $('side').querySelector('h2').textContent='Pico 遥操作';
+ for(const el of $('side').querySelectorAll('.timer,progress,.metrics,hr'))el.hidden=true;
+ $('side').insertAdjacentHTML('beforeend','<p class="muted" style="margin-top:20px">启动后，在 Pico 浏览器中打开本页上方的 HTTPS 地址，点击 Start Controller Tracking。松开按键并让摇杆回中，再按住侧握键控制双臂，右摇杆控制底盘。使用停止按钮结束接管。</p>');
+ document.querySelector('.path b').textContent='接管模式';
+}
+function render(){
+ const s=state,p=s.phase,idle=p==='idle',preview=p==='preview',active=!idle&&s.mode==='start';
+ window.dispatchEvent(new CustomEvent('studio-state'));
+ $('openReplay').disabled=!online||(!idle&&!preview);
+ if($('replay').open&&!idle&&!preview)$('replay').close();
+ $('health').classList.toggle('online',online);
+ $('health').lastChild.textContent=online?'服务在线':'服务离线';
+ $('phase').textContent=online?phases[p]:'离线';
+ $('side').classList.toggle('recording',p==='recording');
+ $('settings').disabled=active;
+ if(active&&s.total){
+  $('seconds').value=s.limit/s.fps;
+  $('episodes').value=s.total;
+  $('task').value=s.task||'';
+ }
+ $('count').textContent=(online?s.cameras.length:0)+' / 3';
+ for(const name in names)if(!online||!s.cameras.includes(name))$(name).classList.remove('live');
+ $('vr').lastChild.textContent=!online?'Pico 状态未知':s.tracked?'Pico 已追踪':active&&s.pico?'Pico  ·  '+s.pico:'Pico 未连接';
+ $('path').textContent=takeover?'不创建数据集':s.dataset||'XLeVR / my_dataset_mobile_…';
+ $('preview').hidden=!(idle||preview);
+ $('preview').disabled=busy||!online;
+ $('preview').lastChild.textContent=preview?'关闭预览':'预览相机';
+ const frames=idle?0:s.frames||0, fps=s.fps||30,limit=active&&s.limit||$('seconds').value*fps,total=active&&s.total||$('episodes').value;
+ $('timer').innerHTML=clock(frames/fps)+'<span> / '+clock(limit/fps)+'</span>';
+ $('progress').max=limit||1;$('progress').value=frames;
+ $('frames').textContent=frames+' / '+limit+' 帧';
+ $('saved').textContent=idle&&s.dataset?'上次保存 '+s.saved+' 回合':'已保存 '+(s.saved||0)+' / '+total+' 回合';
+ $('logText').textContent=s.logs?.join('\n')||'暂无日志';
+ $('error').hidden=!(s.error||!online);
+ $('error').textContent=online?s.error||'':'无法连接本地服务，请检查启动终端。断开网页连接不会自动停止机器人。';
+ const hints={idle:'启动时将恢复校准并复位。数据仅保存在本机。',preview:'仅预览相机，未连接电机。请先关闭预览再启动录制。',starting:s.mode==='preview'?'正在打开三路相机…':'正在连接机器人、恢复校准和初始姿态…',waiting:'在 Pico 打开上方地址，松开双手按键，摇杆回中后自动录制。',recording:'左手 X 提前结束，Y 丢弃重录。结束后将自动复位。',paused:'采帧已暂停。恢复追踪、松开按键并让摇杆回中。',resetting:'双臂和头部正在复位，请保持距离。',review:'右手 A 保留，B 丢弃。确认后自动继续下一回合。',saving:'正在处理本回合，请勿关闭服务。',stopping:'正在释放设备并关闭数据文件…'};
+ $('hint').textContent=s.mode==='motion'?(idle?(s.finished?'实机回放已完成':s.interrupted||'实机回放已结束'):'实机回放期间无法录制。'):idle&&s.dataset&&!s.error?'会话已结束。已保存的回合保留在本地。':hints[p];
+ if(p==='agent')$('hint').textContent='葡萄任务运行中，请先停止任务再接管。';
+ if(s.mode==='manual'&&!idle){
+  $('hint').textContent=p==='manual'?'已接管，可通过 Pico 控制机器人。':p==='waiting'?'等待 Pico 连接，松开按键并让摇杆回中。':'正在切换遥操作状态…';
+  $('vr').lastChild.textContent=s.tracked?'Pico 已追踪':s.pico||'Pico 未连接';
+ }else if(takeover&&idle)$('hint').textContent='接管将恢复校准和初始姿态，不记录数据。';
+ const key=[p,s.mode,!!frames,busy,online,s.pending].join();
+ if(key===lastControls)return;
+ lastControls=key;$('actions').replaceChildren();
+ function button(action,title,cls='',disabled=false){
+  const el=document.createElement('button');el.className=cls;el.disabled=disabled||busy||!online||s.pending;
+  if(action==='start')el.innerHTML='<svg><use href="#record"/></svg>';
+  el.append(title);el.onclick=()=>command(action);$('actions').append(el);
+ }
+ if(idle||preview)button(takeover?'manual':'start',takeover?'启动人工接管':'启动录制','primary',preview);
+ else {
+  if(['recording','paused'].includes(p))button('finish','结束回合','primary',!frames);
+  if(p==='review'){button('keep','保留回合','primary');button('discard','丢弃重录','danger')}
+  if(p!=='review')button('stop',s.mode==='preview'?'取消预览':s.mode==='motion'?'停止实机回放':s.mode==='agent'?'停止智能体':s.mode==='manual'?'停止接管':'停止会话','danger',['saving','stopping'].includes(p));
+  else {button('stop','停止会话','plain');$('actions').lastChild.style.flexBasis='100%'}
+ }
+}
+function confirmAction(title,text){
+ $('confirmTitle').textContent=title;$('confirmText').textContent=text;
+ const d=$('confirmDialog');d.returnValue='';d.showModal();
+ return new Promise(resolve=>d.onclose=()=>resolve(d.returnValue==='ok'));
+}
+async function command(action){
+ if(busy||!online)return;
+ const data={action,session:state.session,revision:state.revision||0};
+ if(action==='manual'){
+  if(!await confirmAction('启动人工接管？','将恢复校准并移动双臂和头部到初始姿态。请确认周围空间安全。接管期间不录制数据。'))return;
+  data.confirmed=true;
+ }
+ if(action==='start'){
+  if(!$('seconds').reportValidity()||!$('episodes').reportValidity())return;
+  Object.assign(data,{episodes:+$('episodes').value,seconds:+$('seconds').value,task:$('task').value.trim()});
+  if(!await confirmAction('启动实机录制？','将使用已有校准，双臂和头部会移动到初始姿态。请确认运动范围内无人和障碍物。\n\nPico 双手追踪就绪后自动录制，每回合最长 '+data.seconds+' 秒，共 '+data.episodes+' 回合。'))return;
+ }
+ if(action==='stop'&&state.mode==='start'&&!await confirmAction('停止会话？','将断开机器人并丢弃未确认回合，已保存的数据会保留。'))return;
+ if(action==='discard'&&!await confirmAction('丢弃本回合？','本回合数据将被删除，并自动准备重录。'))return;
+ busy=true;render();
+ try{
+  const r=await fetch('/command',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+  if(!r.ok)alert(await r.text());
+ }catch(e){alert('未能确认指令结果，请检查服务状态。')}
+ finally{busy=false;await refresh()}
+}
+$('preview').onclick=()=>command(state.phase==='preview'?'stop':'preview');
+$('logButton').onclick=()=>{$('logs').showModal();$('logText').scrollTop=$('logText').scrollHeight};
+$('settings').oninput=render;
+let sequence=0;
+async function refresh(){
+ const seq=++sequence;
+ try{
+  const r=await fetch('/status',{signal:AbortSignal.timeout(2500)});
+  const next=await r.json();if(seq!==sequence)return;
+  state=next;online=true;
+ }catch{if(seq!==sequence)return;online=false}
+ render();
+}
+async function poll(){await refresh();setTimeout(poll,350)}
+poll();
+</script>
+<script src="/replay.js"></script></html>

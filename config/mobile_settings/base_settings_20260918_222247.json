@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "created_at": "2026-09-18T22:22:47+08:00",
+  "robot_type": "xlerobot_2wheels",
+  "profile": "launch_dagger.sh",
+  "description": "当前 launch_dagger.sh 移动底盘运动参数快照；数值来自代码默认值及该入口的启用选项。",
+  "units": {
+    "linear_velocity": "m/s",
+    "angular_velocity": "deg/s",
+    "wheel_angular_velocity": "deg/s",
+    "wheel_command": "raw ticks"
+  },
+  "runtime": {
+    "mobile_enabled": true,
+    "control_frequency_hz": 30,
+    "port": "/dev/ttyACM1",
+    "base_motor_ids": {
+      "base_left_wheel": 9,
+      "base_right_wheel": 10
+    },
+    "motor_operating_mode": "velocity",
+    "command_register": "Goal_Velocity",
+    "feedback_register": "Present_Velocity"
+  },
+  "differential_drive": {
+    "wheel_radius_m": 0.05,
+    "wheelbase_m": 0.25,
+    "kinematics": {
+      "left_wheel_linear_velocity": "(x - theta_rad * wheelbase / 2) / wheel_radius",
+      "right_wheel_linear_velocity": "(x + theta_rad * wheelbase / 2) / wheel_radius"
+    }
+  },
+  "body_command_limits": {
+    "vr_correction_speed_levels": [
+      {"level": 1, "linear_mps": 0.1, "angular_degps": 30},
+      {"level": 2, "linear_mps": 0.2, "angular_degps": 60},
+      {"level": 3, "linear_mps": 0.3, "angular_degps": 90}
+    ],
+    "vr_correction_initial_level": 1,
+    "vr_correction_nominal_max_linear_mps": 0.3,
+    "vr_correction_nominal_max_angular_degps": 90,
+    "note": "自主策略动作不经过 speed_levels；其最终轮速受 wheel_command_limits 约束。"
+  },
+  "wheel_command_limits": {
+    "conversion_steps_per_degree": 11.3777777778,
+    "max_raw_per_wheel": 3000,
+    "signed_raw_hard_limit": {
+      "min": -32768,
+      "max": 32767
+    },
+    "effective_max_wheel_angular_degps": 263.671875,
+    "effective_max_wheel_angular_radps": 4.6019423637,
+    "effective_max_wheel_linear_mps": 0.2300971182,
+    "derived_pure_translation_max_mps": 0.2300971182,
+    "derived_pure_rotation_max_degps": 105.46875,
+    "behavior": "若左右轮计算出的 raw 最大值超过 3000，则两个轮速按同一比例缩放；因此平移和旋转同时存在时为耦合上限。"
+  },
+  "vr_input_limits": {
+    "joystick_deadzone": 0.2,
+    "direction_separation": 0.15,
+    "forward_axis_source": "thumbstick.x",
+    "turn_axis_source": "thumbstick.y",
+    "forward_direction_sign": -1.0,
+    "turn_direction_sign": 1.0,
+    "simultaneous_translation_and_rotation": false
+  },
+  "safety_and_stop": {
+    "vr_stale_timeout_s": 1.0,
+    "camera_stall_abort_s": 3.0,
+    "camera_missing_action": "stop_base",
+    "paused_or_phase_transition_action": "stop_base",
+    "startup_action": "stop_base",
+    "shutdown_action": "stop_base",
+    "stop_command_raw": 0
+  },
+  "inactive_parameters": {
+    "base_acceleration_rate_multiplier_per_s": 1.0,
+    "base_deceleration_rate_multiplier_per_s": 1.25,
+    "base_max_speed_multiplier": 1.5,
+    "status": "defined in 8_vr_teleop_with_dataset_recording.py but get_vr_speed_control is not called by the current main loop"
+  },
+  "source": {
+    "launcher": "launch_dagger.sh:8-15",
+    "robot_config": "software/src/robots/xlerobot_2wheels/config_xlerobot_2wheels.py:154-171",
+    "speed_levels_and_conversion": "software/src/robots/xlerobot_2wheels/xlerobot_2wheels.py:58-64,380-435,490-515",
+    "vr_input_mapping": "software/examples/8_vr_teleop_with_dataset_recording.py:120-126,579-624",
+    "runtime_mobile_setup": "software/examples/8_vr_teleop_with_dataset_recording_dagger.py:252-274,682-697,1030-1063"
+  }
+}

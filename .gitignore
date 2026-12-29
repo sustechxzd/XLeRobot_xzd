@@ -1,0 +1,25 @@
+# Local credentials and certificates
+gptsapi_apikey.txt
+*.pem
+*.key
+.env
+.env.*
+!.env.example
+
+# Local environments and caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.vscode/
+node_modules/
+
+# Robot recordings and generated output
+/XLeVR/my_dataset*/
+/XLeVR/mobile_task_pick_and_place_*/
+/outputs/
+/depth_16bit.png
+/depth_preview.png
+
+# Separate SAM 3 checkout and model weights
+/sam3/

@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "created_at": "2026-09-15T14:22:13.371170+00:00",
+  "robot_type": "xlerobot_2wheels",
+  "units": "degrees",
+  "joint_order": [
+    "left_arm_shoulder_pan",
+    "left_arm_shoulder_lift",
+    "left_arm_elbow_flex",
+    "left_arm_wrist_flex",
+    "left_arm_wrist_roll",
+    "left_arm_gripper",
+    "right_arm_shoulder_pan",
+    "right_arm_shoulder_lift",
+    "right_arm_elbow_flex",
+    "right_arm_wrist_flex",
+    "right_arm_wrist_roll",
+    "right_arm_gripper",
+    "head_motor_1",
+    "head_motor_2"
+  ],
+  "positions": {
+    "left_arm_shoulder_pan": -5.395417590539537,
+    "left_arm_shoulder_lift": -98.97084048027445,
+    "left_arm_elbow_flex": 98.7764705882353,
+    "left_arm_wrist_flex": 49.65095986038395,
+    "left_arm_wrist_roll": -56.790770844258,
+    "left_arm_gripper": 1.0862186014935504,
+    "right_arm_shoulder_pan": -6.97159719660641,
+    "right_arm_shoulder_lift": -99.48342660352992,
+    "right_arm_elbow_flex": 99.81710105166894,
+    "right_arm_wrist_flex": 48.94921190893169,
+    "right_arm_wrist_roll": -52.805453592029366,
+    "right_arm_gripper": 1.2725344644750796,
+    "head_motor_1": -8.854667949951875,
+    "head_motor_2": 70.18348623853211
+  }
+}
